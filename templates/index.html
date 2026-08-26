@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Retail Sales Forecast Studio</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap"
+    rel="stylesheet"
+  >
+
+  <link rel="stylesheet" href="/static/css/index.css">
+</head>
+
+<body>
+
+<!-- =========================================================
+     LOGIN
+     ========================================================= -->
+
+<div id="loginView" class="view">
+
+  <div class="login-card">
+
+    <div class="eyebrow">RETAIL FORECASTING</div>
+
+    <h1>Sales Forecast Studio</h1>
+
+    <p class="subtitle">
+      Sign in to upload your sales data and generate a clear,
+      practical sales forecast.
+    </p>
+
+    <form id="loginForm">
+
+      <label>
+        Email
+        <input
+          type="email"
+          id="loginEmail"
+          placeholder="you@company.com"
+          required
+        >
+      </label>
+
+      <label>
+        Password
+        <input
+          type="password"
+          id="loginPassword"
+          placeholder="••••••••"
+          required
+        >
+      </label>
+
+      <button type="submit">
+        Continue
+      </button>
+
+    </form>
+
+    <p class="login-note">
+      Demo sign-in — any email/password works.
+      Nothing is stored on a server.
+    </p>
+
+  </div>
+
+</div>
+
+
+<!-- =========================================================
+     UPLOAD
+     ========================================================= -->
+
+<div id="uploadView" class="view hidden">
+
+  <div class="upload-card">
+
+    <div class="eyebrow">STEP 1 OF 1</div>
+
+    <h1>Upload your sales data</h1>
+
+    <p class="subtitle">
+      CSV or Excel file with at least:
+      <code>date, store_id, item_id, sales, price, promo</code>
+    </p>
+
+    <div class="upload-row">
+
+      <input
+        type="file"
+        id="fileInput"
+        accept=".csv,.xlsx,.xls"
+      >
+
+      <button id="uploadBtn">
+        Analyze my data
+      </button>
+
+    </div>
+
+    <div id="uploadStatus" class="upload-status"></div>
+
+    <button id="sampleBtn" class="ghost-btn">
+      Or try it with sample data
+    </button>
+
+  </div>
+
+</div>
+
+
+<!-- =========================================================
+     DASHBOARD
+     ========================================================= -->
+
+<div id="dashboardView" class="view hidden">
+
+  <nav class="topnav">
+
+    <div class="brand">
+      Sales Forecast Studio
+    </div>
+
+    <div class="nav-tabs">
+
+      <button
+        class="nav-tab active"
+        data-tab="overview"
+      >
+        Overview
+      </button>
+
+      <button
+        class="nav-tab"
+        data-tab="forecast"
+      >
+        Forecast
+      </button>
+
+    </div>
+
+    <div class="nav-right">
+
+      <span
+        class="dataset-pill"
+        id="datasetName"
+      >
+        sample data
+      </span>
+
+      <button
+        id="newUploadBtn"
+        class="ghost-btn small"
+      >
+        Upload new file
+      </button>
+
+    </div>
+
+  </nav>
+
+
+  <main>
+
+    <!-- =====================================================
+         OVERVIEW
+         ===================================================== -->
+
+    <section
+      class="tab-panel"
+      id="tabOverview"
+    >
+
+      <!-- BUSINESS-FRIENDLY SUMMARY -->
+      <section
+        class="summary-grid"
+        aria-label="Simple forecast summary"
+      >
+
+        <!-- CARD 1 -->
+        <div class="summary-card accuracy">
+
+          <div class="summary-label">
+            How reliable is the forecast?
+          </div>
+
+          <div
+            class="summary-value"
+            id="accuracyValue"
+          >
+            —
+          </div>
+
+          <div class="summary-help">
+            Shows how closely the forecast matched real sales
+            in the test period.
+          </div>
+
+        </div>
+
+
+        <!-- CARD 2 -->
+        <div class="summary-card">
+
+          <div class="summary-label">
+            Average prediction error
+          </div>
+
+          <div
+            class="summary-value"
+            id="errorValue"
+          >
+            —
+          </div>
+
+          <div class="summary-help">
+            On average, the forecast was off by about this
+            many sales units per day.
+          </div>
+
+        </div>
+
+
+        <!-- CARD 3 -->
+        <div class="summary-card">
+
+          <div class="summary-label">
+            Recent average sales
+          </div>
+
+          <div
+            class="summary-value"
+            id="recentSalesValue"
+          >
+            —
+          </div>
+
+          <div class="summary-help">
+            Average number of units sold per day during
+            the last 30 days.
+          </div>
+
+        </div>
+
+      </section>
+
+
+      <!-- ===================================================
+           ACTUAL VS PREDICTED
+           =================================================== -->
+
+      <section class="panel">
+
+        <div class="panel-head">
+
+          <h2>
+            Real sales vs. forecast
+            <span class="dim">
+              (test period)
+            </span>
+          </h2>
+
+          <div class="legend">
+
+            <span class="dot dot-actual"></span>
+            Real sales
+
+            <span class="dot dot-pred"></span>
+            Forecast
+
+          </div>
+
+        </div>
+
+
+        <p class="section-description">
+
+          The <strong>Real sales</strong> line shows what actually
+          happened. The <strong>Forecast</strong> line shows what
+          the model predicted for the same days.
+
+          When the two lines are close, the forecast is following
+          the actual sales pattern well.
+
+        </p>
+
+
+        <div class="chart-wrap">
+
+          <canvas id="backtestChart"></canvas>
+
+        </div>
+
+      </section>
+
+
+      <!-- ===================================================
+           WHAT IF
+           =================================================== -->
+
+      <section class="panel">
+
+        <div class="panel-head">
+
+          <h2>
+            What-if simulator
+          </h2>
+
+        </div>
+
+
+        <p class="section-description">
+
+          Test a business scenario before making a decision.
+          Change the promotion level or price and compare the
+          result with the normal forecast.
+
+          This is a planning estimate, not a guaranteed result.
+
+        </p>
+
+
+        <div class="simulator">
+
+
+          <div class="sim-controls">
+
+            <h3>
+              Try a scenario
+            </h3>
+
+            <p>
+              Choose a promotion and price change for the
+              next 14 days.
+            </p>
+
+
+            <div class="control-group">
+
+              <label for="simPromo">
+
+                <span>
+                  Promotion
+                </span>
+
+                <strong id="simPromoLabel">
+                  No promotion
+                </strong>
+
+              </label>
+
+
+              <select id="simPromo">
+
+                <option value="0">
+                  No promotion
+                </option>
+
+                <option value="1">
+                  Standard promotion
+                </option>
+
+                <option value="2">
+                  Mega promotion
+                </option>
+
+              </select>
+
+            </div>
+
+
+            <div class="control-group">
+
+              <label for="simPrice">
+
+                <span>
+                  Price change
+                </span>
+
+                <strong id="simPriceLabel">
+                  0%
+                </strong>
+
+              </label>
+
+
+              <input
+                type="range"
+                id="simPrice"
+                min="-20"
+                max="20"
+                step="1"
+                value="0"
+              >
+
+            </div>
+
+
+            <div class="control-group">
+
+              <label for="simDays">
+
+                <span>
+                  Scenario length
+                </span>
+
+                <strong>
+                  14 days
+                </strong>
+
+              </label>
+
+            </div>
+
+
+            <button
+              class="sim-button"
+              id="simRunBtn"
+            >
+              Run what-if scenario
+            </button>
+
+
+            <div
+              class="sim-result"
+              id="simResult"
+            >
+              Run a scenario to see how expected sales
+              compare with the normal forecast.
+            </div>
+
+          </div>
+
+
+          <div class="sim-chart">
+
+            <div class="chart-wrap small-chart">
+
+              <canvas id="whatIfChart"></canvas>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </section>
+
+    </section>
+
+
+    <!-- =====================================================
+         FORECAST TAB
+         ===================================================== -->
+
+    <section
+      class="tab-panel hidden"
+      id="tabForecast"
+    >
+
+      <section class="panel">
+
+        <div class="panel-head">
+
+          <h2>
+            Plan future sales
+          </h2>
+
+        </div>
+
+
+        <p class="section-description">
+
+          Choose how many days ahead you want to plan.
+          The model uses the latest available sales history
+          to estimate future daily sales.
+
+        </p>
+
+
+        <div class="forecast-controls">
+
+          <label for="daysInput">
+            Days ahead
+          </label>
+
+          <input
+            type="range"
+            id="daysRange"
+            min="1"
+            max="60"
+            value="14"
+          >
+
+          <input
+            type="number"
+            id="daysInput"
+            min="1"
+            max="60"
+            value="14"
+          >
+
+          <button id="forecastBtn">
+            Run forecast
+          </button>
+
+          <button
+            id="pdfBtn"
+            class="ghost-btn"
+          >
+            Download clear PDF report
+          </button>
+
+        </div>
+
+
+        <div class="chart-wrap">
+
+          <canvas id="forecastChart"></canvas>
+
+        </div>
+
+
+        <div
+          class="receipt"
+          id="receipt"
+        >
+
+          <div class="receipt-head">
+            FORECAST — DAILY SALES
+          </div>
+
+          <div
+            class="receipt-rows"
+            id="receiptRows"
+          >
+
+            <div class="receipt-empty">
+              Run a forecast to see expected daily sales here.
+            </div>
+
+          </div>
+
+        </div>
+
+      </section>
+
+    </section>
+
+  </main>
+
+</div>
+
+
+<!-- =========================================================
+     CHAT ASSISTANT
+     ========================================================= -->
+
+<div
+  id="chatWidget"
+  class="chat-widget hidden"
+>
+
+  <button
+    id="chatToggle"
+    class="chat-toggle"
+    aria-label="Open assistant"
+  >
+    💬
+  </button>
+
+
+  <div
+    id="chatPanel"
+    class="chat-panel hidden"
+  >
+
+    <div class="chat-head">
+
+      <div>
+
+        AI Forecast Assistant
+
+        <small>
+          Ask about sales, forecast, stock or scenarios
+        </small>
+
+      </div>
+
+      <button
+        id="chatClose"
+        class="chat-close"
+        aria-label="Close"
+      >
+        ×
+      </button>
+
+    </div>
+
+
+    <div class="chat-suggestions">
+
+      <button
+        class="chat-suggestion"
+        data-question="How reliable is the forecast?"
+      >
+        Forecast reliability
+      </button>
+
+      <button
+        class="chat-suggestion"
+        data-question="Will sales increase in the next 14 days?"
+      >
+        Next 14 days
+      </button>
+
+      <button
+        class="chat-suggestion"
+        data-question="How should I plan my inventory?"
+      >
+        Inventory
+      </button>
+
+      <button
+        class="chat-suggestion"
+        data-question="What happens if I run a promotion?"
+      >
+        Promotion
+      </button>
+
+    </div>
+
+
+    <div
+      id="chatMessages"
+      class="chat-messages"
+    >
+
+      <div class="chat-msg bot">
+
+        Hi! I'm your retail forecasting assistant.
+        I can explain forecast reliability, future sales,
+        inventory planning, promotions, pricing and
+        what-if scenarios in simple language.
+
+      </div>
+
+    </div>
+
+
+    <div class="chat-input-row">
+
+      <input
+        type="text"
+        id="chatInput"
+        placeholder="Ask a question…"
+      >
+
+      <button id="chatSend">
+        Send
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+<!-- =========================================================
+     SCRIPTS
+     ========================================================= -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+<script src="/static/js/main.js"></script>
+
+</body>
+</html>
