@@ -4,7 +4,7 @@
 
 A Data Science project that uses historical retail sales data to predict future sales using a Transformer-based time series model.
 
-The system helps businesses understand sales patterns, plan future demand, and test pricing and promotion scenarios.
+The system helps retail businesses understand sales patterns, plan future demand, and test pricing and promotion scenarios.
 
 ## Features
 
