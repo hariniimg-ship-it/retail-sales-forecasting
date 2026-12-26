@@ -34,22 +34,22 @@ Retail Sales Forecasting uses historical sales data and a Transformer-based time
 
 ## 03. Application Screenshots
 
-### Dashboard
+### Dashboard Actual vs Predicted
 <img src="Screenshot%202026-08-26%20101033.png" width="100%" alt="Retail sales forecasting dashboard">
 
-### Sales Analysis
+### What-If Analysis
 <img src="Screenshot%202026-08-26%20101039.png" width="100%" alt="Sales analysis">
 
-### Actual vs Forecast
+### Future Sales Prediction
 <img src="Screenshot%202026-08-26%20101058.png" width="100%" alt="Actual versus forecast">
 
-### Future Sales Prediction
+### Retail Sales Forecast Report
 <img src="Screenshot%202026-08-26%20101112.png" width="100%" alt="Future sales prediction">
 
-### What-If Analysis
+### AI Sales Assistant 
 <img src="Screenshot%202026-08-26%20101155.png" width="100%" alt="What-if analysis">
 
-### AI Sales Assistant / Report
+### AI Sales Assistant 
 <img src="Screenshot%202026-08-26%20101213.png" width="100%" alt="AI sales assistant and report">
 
 ## 04. Model Performance
